@@ -1,0 +1,23 @@
+identity:
+  name: wikivectors_answer
+  author: wikivectors
+  label:
+    en_US: "Answer from Wikipedia"
+    zh_Hans: "基于维基百科回答"
+description:
+  human:
+    en_US: "A short answer to a question, citing the Wikipedia paragraphs it comes from. Says 'no answer' rather than guess."
+  llm: "Answer a factual question from current English Wikipedia. Returns a short answer with numbered citations to Wikipedia paragraphs, or 'No answer' when Wikipedia does not cover it."
+parameters:
+  - name: query
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Question"
+    human_description:
+      en_US: "The question to answer."
+    llm_description: "The factual question to answer from Wikipedia."
+extra:
+  python:
+    source: tools/answer.py

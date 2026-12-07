@@ -1,0 +1,23 @@
+identity:
+  name: wikivectors_get_facts
+  author: wikivectors
+  label:
+    en_US: "Get infobox facts"
+    zh_Hans: "获取信息框事实"
+description:
+  human:
+    en_US: "A Wikipedia page's infobox as label and value pairs (born, died, founded, population and so on)."
+  llm: "Get the infobox of a Wikipedia page as structured facts (label: value), such as birth date, office terms, population, founders. Use for quick, exact facts about a person, place, company or thing."
+parameters:
+  - name: title
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Title"
+    human_description:
+      en_US: "The page title, like 'Paris'."
+    llm_description: "The Wikipedia page title, e.g. 'Paris'."
+extra:
+  python:
+    source: tools/get_facts.py

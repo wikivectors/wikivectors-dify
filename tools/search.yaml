@@ -1,0 +1,44 @@
+identity:
+  name: wikivectors_search
+  author: wikivectors
+  label:
+    en_US: "Search Wikipedia"
+    zh_Hans: "搜索维基百科"
+description:
+  human:
+    en_US: "Find the Wikipedia paragraphs that best match a question, by meaning. Each comes with its page link, revision and license."
+  llm: "Search current English Wikipedia by meaning. Returns the best-matching paragraphs, each with page title, section, text and a permanent link to the exact revision. Use it for facts, background and recent events covered by Wikipedia."
+parameters:
+  - name: query
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Query"
+    human_description:
+      en_US: "What to look for, in plain English (a question or a few words)."
+    llm_description: "A plain-English question or topic to search Wikipedia for."
+  - name: limit
+    type: number
+    required: false
+    form: form
+    label:
+      en_US: "Results"
+    human_description:
+      en_US: "How many paragraphs to return (1 to 20)."
+    default: 5
+    min: 1
+    max: 20
+  - name: max_age_days
+    type: number
+    required: false
+    form: form
+    label:
+      en_US: "Edited within (days)"
+    human_description:
+      en_US: "Optional: only pages edited in the last N days. Leave empty for all pages."
+    min: 1
+    max: 3650
+extra:
+  python:
+    source: tools/search.py

@@ -1,0 +1,32 @@
+identity:
+  name: wikivectors_get_page
+  author: wikivectors
+  label:
+    en_US: "Get Wikipedia page"
+    zh_Hans: "获取维基百科页面"
+description:
+  human:
+    en_US: "Read a Wikipedia page by its title: the lead, or the whole page."
+  llm: "Fetch a Wikipedia page by its exact or near-exact title. Returns the lead section (or the whole page when full is on), with its link and revision."
+parameters:
+  - name: title
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Title"
+    human_description:
+      en_US: "The page title, like 'Marie Curie'."
+    llm_description: "The Wikipedia page title, e.g. 'Marie Curie'."
+  - name: full
+    type: boolean
+    required: false
+    form: form
+    label:
+      en_US: "Whole page"
+    human_description:
+      en_US: "Return every section, not just the lead."
+    default: false
+extra:
+  python:
+    source: tools/get_page.py

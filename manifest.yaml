@@ -1,0 +1,38 @@
+version: 0.1.0
+type: plugin
+author: wikivectors
+name: wikivectors
+label:
+  en_US: WikiVectors
+  zh_Hans: WikiVectors
+description:
+  en_US: Fresh English Wikipedia for your agents and workflows. Search by meaning, get short answers that cite their paragraphs, fetch pages and infobox facts. Every result has its link and revision, updated within the hour of an edit.
+  zh_Hans: 实时更新的英文维基百科。按语义搜索，获取带引用的简短回答，读取页面和信息框事实。每条结果都附有链接和修订版本，编辑后一小时内更新。
+icon: icon.svg
+icon_dark: icon-dark.svg
+resource:
+  memory: 268435456
+  permission:
+    tool:
+      enabled: true
+plugins:
+  tools:
+    - provider/wikivectors.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: 1.0.0
+created_at: 2026-12-07T13:00:00Z
+privacy: PRIVACY.md
+repo: https://github.com/wikivectors/wikivectors-dify
+tags:
+  - search
+  - rag
+  - education
+verified: false

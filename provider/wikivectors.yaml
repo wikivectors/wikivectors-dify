@@ -1,0 +1,37 @@
+identity:
+  author: wikivectors
+  name: wikivectors
+  label:
+    en_US: WikiVectors
+    zh_Hans: WikiVectors
+  description:
+    en_US: Fresh English Wikipedia. Search by meaning, cited short answers, pages and infobox facts, each with its link and revision.
+    zh_Hans: 实时更新的英文维基百科。语义搜索、带引用的简短回答、页面和信息框事实，均附链接和修订版本。
+  icon: icon.svg
+  icon_dark: icon-dark.svg
+  tags:
+    - search
+    - rag
+    - education
+credentials_for_provider:
+  wikivectors_api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: WikiVectors API key
+      zh_Hans: WikiVectors API key
+    placeholder:
+      en_US: wv_live_...
+      zh_Hans: wv_live_...
+    help:
+      en_US: Get a key at wikivectors.com (email sign-up, 1,000 free searches a month)
+      zh_Hans: 在 wikivectors.com 获取 API key（邮箱注册，每月 1,000 次免费搜索）
+    url: https://wikivectors.com/#get-key
+tools:
+  - tools/search.yaml
+  - tools/answer.yaml
+  - tools/get_page.yaml
+  - tools/get_facts.yaml
+extra:
+  python:
+    source: provider/wikivectors.py
