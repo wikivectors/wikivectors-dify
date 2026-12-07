@@ -4,7 +4,7 @@
 **Version:** 0.1.0
 **Type:** tool
 **Source:** https://github.com/wikivectors/wikivectors-dify
-**Support:** https://wikivectors.com/support
+**Support:** https://wikivectors.com/support (matt@bidwellhq.com)
 
 Fresh English Wikipedia for Dify agents, chatflows and workflows. Ask in plain English
 and get the right paragraphs, each with its page link and the exact revision. Pages
@@ -29,7 +29,11 @@ Each tool returns readable text (for the model) and the full JSON (for workflow 
 3. Open **Tools → WikiVectors → Authorize** and paste the key (`wv_live_...`).
 4. Add the tools to an Agent, or drop them into a workflow as tool nodes.
 
-Requirements: outbound HTTPS to `https://wikivectors.com`. No other services or keys.
+## Connection requirements
+
+- Network: outbound HTTPS to one fixed host, `https://wikivectors.com` (API endpoints
+  under `/v1/`). Self-hosted Dify behind a proxy must allow that host.
+- No other services, keys or settings.
 
 ## Example
 
