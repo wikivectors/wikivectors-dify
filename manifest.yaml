@@ -1,4 +1,4 @@
-version: 0.1.0
+version: 0.2.0
 type: plugin
 author: wikivectors
 name: wikivectors
@@ -6,8 +6,8 @@ label:
   en_US: WikiVectors
   zh_Hans: WikiVectors
 description:
-  en_US: Fresh English Wikipedia for your agents and workflows. Search by meaning, get short answers that cite their paragraphs, fetch pages and infobox facts. Every result has its link and revision, updated within the hour of an edit.
-  zh_Hans: 实时更新的英文维基百科。按语义搜索，获取带引用的简短回答，读取页面和信息框事实。每条结果都附有链接和修订版本，编辑后一小时内更新。
+  en_US: Fresh English Wikipedia for your agents and workflows. Search by meaning, get cited short answers, batch-check up to 10 claims, and fetch pages, infobox facts and data tables. Every result has its link and revision, updated within the hour of an edit.
+  zh_Hans: 实时更新的英文维基百科。按语义搜索，获取带引用的简短回答，批量核查最多 10 条声明，读取页面、信息框事实和数据表格。每条结果都附有链接和修订版本，编辑后一小时内更新。
 icon: icon.svg
 icon_dark: icon-dark.svg
 resource:

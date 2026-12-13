@@ -10,10 +10,10 @@ What WikiVectors does with it, in short:
   counted per key, for billing and the usage meter.
 - Server logs keep a request id, the time, the call's duration and the result count,
   not your search text or key.
-- `/v1/search`, page and fact lookups never leave WikiVectors' servers.
-- The **Answer** tool uses an outside AI model: the question and the Wikipedia
+- `/v1/search`, page, infobox facts and data table lookups never leave WikiVectors' servers.
+- The **Answer** and **Check claims** tools use an outside AI model: the question or claims and the Wikipedia
   paragraphs found go to OpenRouter and the model's maker. Your key and email are not
-  sent with them. Use the Search tool if that matters for your users.
+  sent with them. Use the Search, Page, Facts or Tables tools if that matters for your users.
 - Your data is never sold or used to train AI models.
 
 Full policy: https://wikivectors.com/privacy

@@ -1,0 +1,43 @@
+identity:
+  name: wikivectors_get_tables
+  author: wikivectors
+  label:
+    en_US: "Get Wikipedia page tables"
+    zh_Hans: "获取维基百科页面表格"
+description:
+  human:
+    en_US: "A Wikipedia page's data tables (rankings, election results, lists, statistics) as columns and rows, cited to the revision."
+  llm: "Fetch structured data tables from an English Wikipedia page by title (redirects followed). Returns column names, rows and a permanent revision link. Use for rankings, election counts, lists, discographies and climate tables; use wikivectors_get_facts for infoboxes."
+parameters:
+  - name: title
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Title"
+    human_description:
+      en_US: "The page title, like 'List of tallest buildings'."
+    llm_description: "The Wikipedia page title, e.g. 'List of tallest buildings'."
+  - name: table
+    type: number
+    required: false
+    form: form
+    label:
+      en_US: "Table number"
+    human_description:
+      en_US: "Optional: return only this table, counting from 1. Leave empty for all tables."
+    min: 1
+  - name: max_rows
+    type: number
+    required: false
+    form: form
+    label:
+      en_US: "Max rows per table"
+    human_description:
+      en_US: "Maximum rows per table in the text output (1 to 500, default 20). The JSON output includes all rows returned by the API."
+    default: 20
+    min: 1
+    max: 500
+extra:
+  python:
+    source: tools/get_tables.py

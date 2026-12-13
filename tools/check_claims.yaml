@@ -1,0 +1,53 @@
+identity:
+  name: wikivectors_check_claims
+  author: wikivectors
+  label:
+    en_US: "Check claims against Wikipedia"
+    zh_Hans: "基于维基百科核查声明"
+description:
+  human:
+    en_US: "Fact-check or answer up to 10 claims or questions in parallel from current English Wikipedia. Returns typed values (yes/no, choice, number or text) with cited revision links, or 'No answer' rather than guess."
+  llm: "Fact-check or answer 1 to 10 claims or factual questions in parallel against current English Wikipedia. Pass one claim per line (or a JSON array of strings or check objects with name, question, type, options). Each result returns a typed value (true/false, choice, number or text) and cited Wikipedia revision links, or No answer when Wikipedia does not cover it."
+parameters:
+  - name: claims
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: "Claims or questions"
+    human_description:
+      en_US: "1 to 10 claims or questions, one per line, or a JSON list of check objects."
+    llm_description: "1 to 10 claims or factual questions, separated by newlines, or a JSON list such as [{\"name\":\"born\",\"question\":\"What year was Ada Lovelace born?\",\"type\":\"number\"}]."
+  - name: check_type
+    type: select
+    required: false
+    form: form
+    label:
+      en_US: "Answer type"
+    human_description:
+      en_US: "Default type for each check (overridden if a JSON item sets its own type)."
+    default: yes_no
+    options:
+      - value: yes_no
+        label:
+          en_US: "Yes / No (true or false)"
+      - value: text
+        label:
+          en_US: "Short text"
+      - value: number
+        label:
+          en_US: "Number"
+      - value: choice
+        label:
+          en_US: "Choice (pick from options)"
+  - name: options
+    type: string
+    required: false
+    form: form
+    label:
+      en_US: "Choice options"
+    human_description:
+      en_US: "Only for Answer type 'Choice': 2 to 10 comma-separated options (e.g. 'True, False, Partly true')."
+extra:
+  python:
+    source: tools/check_claims.py

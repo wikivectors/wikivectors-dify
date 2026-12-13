@@ -5,8 +5,8 @@ identity:
     en_US: WikiVectors
     zh_Hans: WikiVectors
   description:
-    en_US: Fresh English Wikipedia. Search by meaning, cited short answers, pages and infobox facts, each with its link and revision.
-    zh_Hans: 实时更新的英文维基百科。语义搜索、带引用的简短回答、页面和信息框事实，均附链接和修订版本。
+    en_US: Fresh English Wikipedia. Search by meaning, cited short answers, batch claim checks, pages, infobox facts and data tables, each with its link and revision.
+    zh_Hans: 实时更新的英文维基百科。语义搜索、带引用的简短回答、批量声明核查、页面、信息框事实和数据表格，均附链接和修订版本。
   icon: icon.svg
   icon_dark: icon-dark.svg
   tags:
@@ -30,8 +30,10 @@ credentials_for_provider:
 tools:
   - tools/search.yaml
   - tools/answer.yaml
+  - tools/check_claims.yaml
   - tools/get_page.yaml
   - tools/get_facts.yaml
+  - tools/get_tables.yaml
 extra:
   python:
     source: provider/wikivectors.py

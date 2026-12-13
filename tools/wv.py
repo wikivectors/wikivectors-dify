@@ -1,13 +1,16 @@
 """Small WikiVectors API client and text formatting shared by the tools."""
 
+import json
 from typing import Any
 from urllib.parse import quote
 
 import requests
 
 BASE_URL = "https://wikivectors.com"
-USER_AGENT = "wikivectors-dify/0.1.0 (+https://wikivectors.com)"
+USER_AGENT = "wikivectors-dify/0.2.0 (+https://wikivectors.com)"
 TIMEOUT = 30
+MAX_CHECKS = 10
+CHECK_TYPES = ("yes_no", "choice", "number", "text")
 
 
 class WikiVectorsError(Exception):
@@ -18,7 +21,7 @@ class WikiVectorsError(Exception):
         self.code = code
 
 
-def call(key: str, method: str, path: str, body: dict | None = None) -> dict:
+def call(key: str, method: str, path: str, body: dict | None = None, timeout: int | None = None) -> dict:
     """One API call. Raises WikiVectorsError with the API's own message on failure.
     The key goes only in the Authorization header, never in an error message."""
     if not key:
@@ -29,7 +32,7 @@ def call(key: str, method: str, path: str, body: dict | None = None) -> dict:
             BASE_URL + path,
             json=body,
             headers={"Authorization": "Bearer " + key, "User-Agent": USER_AGENT},
-            timeout=TIMEOUT,
+            timeout=timeout or TIMEOUT,
         )
     except requests.RequestException as e:
         raise WikiVectorsError("network", f"Could not reach WikiVectors: {type(e).__name__}") from None
@@ -67,6 +70,87 @@ def page(key: str, title: str, full: bool = False) -> dict:
 
 def facts(key: str, title: str) -> dict:
     return call(key, "GET", "/v1/pages/" + quote(title, safe="") + "/facts")
+
+
+def _split_options(options: str | list | None) -> list[str]:
+    if isinstance(options, list):
+        return [str(o).strip() for o in options if str(o).strip()]
+    if not options:
+        return []
+    return [part.strip() for part in str(options).split(",") if part.strip()]
+
+
+def parse_checks(claims: str, check_type: str | None = None, options: str | list | None = None) -> list[dict[str, Any]]:
+    raw = (claims or "").strip()
+    if not raw:
+        raise WikiVectorsError("invalid_request", "Send 1 to 10 claims or questions (one per line, or a JSON list).")
+
+    default_type = (check_type or "").strip() or None
+    if default_type and default_type not in CHECK_TYPES:
+        raise WikiVectorsError("invalid_request", "check_type must be yes_no, choice, number or text.")
+    default_options = _split_options(options)
+
+    items: list[Any]
+    if raw.startswith("["):
+        try:
+            parsed = json.loads(raw)
+        except ValueError:
+            raise WikiVectorsError("invalid_request", "claims starting with '[' must be a valid JSON list.") from None
+        if not isinstance(parsed, list):
+            raise WikiVectorsError("invalid_request", "claims JSON must be a list of 1 to 10 questions or check objects.")
+        items = parsed
+    else:
+        items = [line.strip() for line in raw.splitlines() if line.strip()]
+
+    if not items or len(items) > MAX_CHECKS:
+        raise WikiVectorsError("invalid_request", f"Send 1 to {MAX_CHECKS} claims or questions per call.")
+
+    out: list[dict[str, Any]] = []
+    for i, item in enumerate(items):
+        if isinstance(item, str):
+            q = item.strip()
+            if not q:
+                raise WikiVectorsError("invalid_request", f"Check {i + 1} is empty.")
+            entry: dict[str, Any] = {"question": q}
+        elif isinstance(item, dict):
+            entry = dict(item)
+            q = str(entry.get("question") or "").strip()
+            if not q:
+                raise WikiVectorsError("invalid_request", f"Check {i + 1} needs a question.")
+            entry["question"] = q
+        else:
+            raise WikiVectorsError("invalid_request", f"Check {i + 1} must be a string or an object.")
+
+        if not entry.get("type"):
+            if entry.get("options"):
+                entry["type"] = "choice"
+            elif default_type:
+                entry["type"] = default_type
+
+        if entry.get("type") == "choice":
+            opts = _split_options(entry.get("options")) if "options" in entry else default_options
+            if len(opts) < 2 or len(opts) > 10:
+                raise WikiVectorsError("invalid_request", f"Check {i + 1}: choice checks need 2 to 10 options.")
+            entry["options"] = opts
+
+        out.append(entry)
+    return out
+
+
+def checks(key: str, claims: str, check_type: str | None = None, options: str | list | None = None) -> dict:
+    parsed = parse_checks(claims, check_type=check_type, options=options)
+    timeout = max(TIMEOUT, 60 + 6 * len(parsed))
+    return call(key, "POST", "/v1/answer", {"checks": parsed}, timeout=timeout)
+
+
+def tables(key: str, title: str, table: int | None = None) -> dict:
+    path = "/v1/pages/" + quote(title, safe="") + "/tables"
+    if table is not None:
+        num = int(table)
+        if num < 1:
+            raise WikiVectorsError("invalid_request", "table must be 1 or greater (1 is the first table).")
+        path += f"?table={num}"
+    return call(key, "GET", path)
 
 
 def _source(h: dict) -> str:
@@ -141,3 +225,77 @@ def format_facts(data: dict) -> str:
         out.append(f"- {label}: {f.get('value') or ''}")
     out.append(_source(data))
     return "\n".join(out)
+
+
+def format_checks(data: dict) -> str:
+    items = data.get("checks") or []
+    if not items:
+        return "No checks returned."
+    answered = data.get("answered")
+    if answered is None:
+        answered = sum(1 for c in items if c.get("answered"))
+    out = [f"Answered {answered} of {len(items)} checks:"]
+    for i, c in enumerate(items, 1):
+        name = c.get("name") or f"check_{i}"
+        q = c.get("question") or ""
+        if c.get("answered"):
+            val = c.get("value")
+            if val is None:
+                val = c.get("answer") or ""
+            line = f"- {name}: {val}"
+            if q:
+                line += f" — {q}"
+            out.append(line)
+            detail = c.get("detail") or ""
+            if detail and str(detail).strip() != str(val).strip():
+                out.append(f"  {detail}")
+            for s in c.get("sources") or []:
+                link = s.get("permalink") or s.get("url") or ""
+                out.append(f"  [{s.get('ref')}] {s.get('title')}: {link}")
+        else:
+            why = c.get("no_answer_reason") or "Wikipedia does not seem to cover this."
+            line = f"- {name}: No answer. {why}"
+            if q:
+                line += f" ({q})"
+            out.append(line)
+    return "\n".join(out)
+
+
+def _clean_cells(cells: list[Any]) -> str:
+    return " | ".join(" ".join(str(c).replace("\n", " / ").split()) for c in cells)
+
+
+def format_tables(data: dict, max_rows: int = 20) -> str:
+    if not data.get("found"):
+        return f"No Wikipedia page found for \"{data.get('query') or ''}\"."
+    title = data.get("title") or ""
+    if data.get("status") == "pending":
+        return f"{title}: we are still reading its tables. Try again in about a minute."
+    tbls = data.get("tables") or []
+    if not tbls:
+        return f"{title} has no data tables.\n{_source(data)}"
+    limit = max(1, min(500, int(max_rows or 20)))
+    out = []
+    for i, t in enumerate(tbls, 1):
+        idx = t.get("index") or i
+        where = ": ".join(p for p in (t.get("section") or "", t.get("caption") or "") if p)
+        rows = t.get("rows") or []
+        total = max(int(t.get("rows_total") or 0), len(rows))
+        head = f"Table {idx}"
+        if where:
+            head += f" ({where})"
+        head += f", {total} rows"
+        block = [head]
+        cols = t.get("columns") or []
+        if cols:
+            block.append(_clean_cells(cols))
+        shown = rows[:limit]
+        for row in shown:
+            block.append(_clean_cells(row))
+        if len(shown) < total:
+            block.append(f"(showing {len(shown)} of {total} rows)")
+        for note in t.get("notes") or []:
+            block.append(f"Note: {note}")
+        out.append("\n".join(block))
+    out.append(_source(data))
+    return "\n\n".join(out)

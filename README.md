@@ -1,7 +1,7 @@
 # WikiVectors for Dify
 
 **Author:** wikivectors
-**Version:** 0.1.0
+**Version:** 0.2.0
 **Type:** tool
 **Source:** https://github.com/wikivectors/wikivectors-dify
 **Support:** https://wikivectors.com/support (matt@bidwellhq.com)
@@ -32,8 +32,10 @@ are updated within the hour of an edit on Wikipedia.
 |---|---|---|
 | **Search Wikipedia** | Best-matching paragraphs by meaning (1 to 20), with title, section, text and a permanent link. Optional: only pages edited in the last N days. | 1 search |
 | **Answer from Wikipedia** | A short answer that cites its paragraphs `[1]`, or "No answer" when Wikipedia doesn't cover it. It never guesses. | 5 searches |
+| **Check claims against Wikipedia** | Fact-check or answer up to 10 claims or questions in parallel (`yes_no`, `choice`, `number`, or `text`). Accepts one claim per line or a JSON list of check objects. | 5 searches per check |
 | **Get Wikipedia page** | A page by title: the lead, or every section. | 1 search |
 | **Get infobox facts** | A page's infobox as label/value facts: born, died, office terms, population, founders. | 1 search |
+| **Get Wikipedia page tables** | A page's data tables (rankings, election counts, lists, statistics) as columns and rows, cited to the revision. | 1 search |
 
 Each tool returns readable text (for the model) and the full JSON (for workflow nodes).
 
@@ -60,6 +62,18 @@ The agent calls **Answer from Wikipedia** and gets (real output, 2026-12-07):
 Luiz Inácio Lula da Silva is the 39th and current president of Brazil [1]. He was sworn into office on 1 January 2023 [1].
 Sources:
 [1] President of Brazil: https://en.wikipedia.org/w/index.php?oldid=1383567514
+```
+
+Batch fact-check with **Check claims against Wikipedia** (`yes_no`, real output, 2026-12-13):
+
+```
+Answered 2 of 2 checks:
+- check_1: True — Ada Lovelace was born in 1815
+  Yes. Ada Lovelace was born on 10 December 1815, as indicated in the passage [1].
+  [1] Ada Lovelace: https://en.wikipedia.org/w/index.php?oldid=1391287732
+- check_2: False — The Eiffel Tower is in London
+  No, the Eiffel Tower is a lattice tower on the Champ de Mars in Paris, France [1].
+  [1] Eiffel Tower: https://en.wikipedia.org/w/index.php?oldid=1388342093
 ```
 
 ## Licence of the text
